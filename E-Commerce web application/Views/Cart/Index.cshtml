@@ -1,0 +1,142 @@
+@model E_Commerce_web_application.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<h1 class="mb-4">Shopping Cart</h1>
+
+@if (TempData["Success"] is not null)
+{
+    <div class="alert alert-success" role="alert">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] is not null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+}
+
+@if (Model.IsEmpty)
+{
+    <div class="text-center py-4">
+        <p>Your cart is empty.</p>
+        <a asp-area="" asp-controller="Products" asp-action="Index" class="btn btn-primary">Continue Shopping</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Unit Price</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Line Total</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.ProductName" width="60" />
+                                }
+                                <div>
+                                    <div>@item.ProductName</div>
+                                    @if (!item.IsAvailable)
+                                    {
+                                        <div class="text-danger">
+                                            @if (!item.IsActive)
+                                            {
+                                                <span>No longer available</span>
+                                            }
+                                            else if (item.StockQuantity == 0)
+                                            {
+                                                <span>Out of stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Only @item.StockQuantity available. Please reduce the quantity.</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>$@item.UnitPrice.ToString("N2")</td>
+                        <td>
+                            @if (item.IsActive && item.MaxQuantity > 0)
+                            {
+                                <form method="post" asp-controller="Cart" asp-action="Update" class="d-flex gap-2 align-items-center">
+                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.MaxQuantity" class="form-control" aria-label="Quantity for @item.ProductName" />
+                                    <button type="submit" class="btn btn-secondary">Update</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span>@item.Quantity</span>
+                            }
+                        </td>
+                        <td>$@item.LineTotal.ToString("N2")</td>
+                        <td>
+                            <form method="post" asp-controller="Cart" asp-action="Remove">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                <button type="submit" class="btn btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row justify-content-end">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-3">
+                <div class="d-flex justify-content-between">
+                    <span>Total items</span>
+                    <strong>@Model.TotalItems</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Subtotal</span>
+                    <strong>$@Model.Subtotal.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Shipping</span>
+                    <strong>
+                        @if (Model.ShippingCost == 0)
+                        {
+                            <span>Free</span>
+                        }
+                        else
+                        {
+                            <span>$@Model.ShippingCost.ToString("N2")</span>
+                        }
+                    </strong>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                    <span>Grand Total</span>
+                    <strong>$@Model.GrandTotal.ToString("N2")</strong>
+                </div>
+
+                <div class="d-flex flex-column gap-2 mt-3">
+                    <a asp-area="" asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">Continue Shopping</a>
+                    @if (Model.CanCheckout)
+                    {
+                        <a asp-area="" asp-controller="Checkout" asp-action="Index" class="btn btn-primary">Proceed to Checkout</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-secondary" disabled>Please fix the items marked above before checkout.</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
