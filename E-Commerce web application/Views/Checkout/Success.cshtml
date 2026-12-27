@@ -1,0 +1,65 @@
+@model E_Commerce_web_application.Models.Order
+
+@{
+    ViewData["Title"] = "Order Placed";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="card-title text-success text-center mb-3">Thank you for your order!</h1>
+                <p class="text-center">Your order has been placed successfully.</p>
+
+                <div class="row g-3 my-4">
+                    <div class="col-12 col-md-6">
+                        <strong>Order number:</strong> #@Model.Id
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <strong>Order date:</strong> @Model.OrderDate.ToString("dd MMM yyyy, HH:mm") UTC
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <strong>Status:</strong> @Model.Status
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <strong>Payment method:</strong> Cash on Delivery
+                    </div>
+                </div>
+
+                <h2 class="h4">Order Items</h2>
+                <ul class="list-group list-group-flush mb-4">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>@item.ProductNameSnapshot <span class="text-muted">x @item.Quantity</span></span>
+                            <strong>$@item.LineTotalSnapshot.ToString("N2")</strong>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex justify-content-between">
+                    <span>Shipping</span>
+                    <strong>Free</strong>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                    <span>Total</span>
+                    <strong>$@Model.TotalAmount.ToString("N2")</strong>
+                </div>
+
+                <h2 class="h4 mt-4">Shipping Information</h2>
+                <address class="mb-4">
+                    @Model.ShippingFullName<br />
+                    @Model.ShippingAddressLine1<br />
+                    @Model.ShippingCity, @Model.ShippingPostalCode<br />
+                    @Model.ShippingPhone
+                </address>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary">View Order Details</a>
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary">My Orders</a>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

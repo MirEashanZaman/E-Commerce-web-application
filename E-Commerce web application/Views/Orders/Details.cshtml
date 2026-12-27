@@ -1,0 +1,84 @@
+@model E_Commerce_web_application.Models.Order
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+    var statusClass = Model.Status switch
+    {
+        E_Commerce_web_application.Models.OrderStatus.Pending => "text-bg-warning",
+        E_Commerce_web_application.Models.OrderStatus.Processing => "text-bg-info",
+        E_Commerce_web_application.Models.OrderStatus.Shipped => "text-bg-primary",
+        E_Commerce_web_application.Models.OrderStatus.Delivered => "text-bg-success",
+        E_Commerce_web_application.Models.OrderStatus.Cancelled => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Order #@Model.Id</h1>
+        <p class="mb-0">@Model.OrderDate.ToString("dd MMM yyyy, HH:mm") UTC</p>
+    </div>
+    <span class="badge @statusClass">@Model.Status</span>
+</div>
+
+<div class="table-responsive mb-4">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Unit Price</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Line Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                <tr>
+                    <td>@item.ProductNameSnapshot</td>
+                    <td>$@item.UnitPriceSnapshot.ToString("N2")</td>
+                    <td>@item.Quantity</td>
+                    <td>$@item.LineTotalSnapshot.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h4">Order Summary</h2>
+                <div class="d-flex justify-content-between">
+                    <span>Shipping</span>
+                    <strong>Free</strong>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                    <span>Total</span>
+                    <strong>$@Model.TotalAmount.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span>Payment method</span>
+                    <strong>Cash on Delivery</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h4">Shipping Information</h2>
+                <address class="mb-0">
+                    @Model.ShippingFullName<br />
+                    @Model.ShippingAddressLine1<br />
+                    @Model.ShippingCity, @Model.ShippingPostalCode<br />
+                    @Model.ShippingPhone
+                </address>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary mt-4">Back to My Orders</a>
