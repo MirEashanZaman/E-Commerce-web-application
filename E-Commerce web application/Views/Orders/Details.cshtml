@@ -13,69 +13,76 @@
     };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
     <div>
-        <h1>Order #@Model.Id</h1>
-        <p class="mb-0">@Model.OrderDate.ToString("dd MMM yyyy, HH:mm") UTC</p>
+        <h1 class="h2 mb-1">Order #@Model.Id</h1>
+        <p class="text-muted mb-0">Placed @Model.OrderDate.ToString("dd MMM yyyy, HH:mm") UTC</p>
     </div>
-    <span class="badge @statusClass">@Model.Status</span>
+    <span class="badge @statusClass fs-6 align-self-start align-self-sm-center">@Model.Status</span>
 </div>
 
-<div class="table-responsive mb-4">
-    <table class="table align-middle">
-        <thead>
-            <tr>
-                <th scope="col">Product</th>
-                <th scope="col">Unit Price</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Line Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model.OrderItems)
-            {
-                <tr>
-                    <td>@item.ProductNameSnapshot</td>
-                    <td>$@item.UnitPriceSnapshot.ToString("N2")</td>
-                    <td>@item.Quantity</td>
-                    <td>$@item.LineTotalSnapshot.ToString("N2")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 px-4 pt-4">
+        <h2 class="h5 mb-0">Items in this order</h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-4">Product</th>
+                        <th scope="col">Unit Price</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col" class="pe-4 text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-medium">@item.ProductNameSnapshot</td>
+                            <td>$@item.UnitPriceSnapshot.ToString("N2")</td>
+                            <td>@item.Quantity</td>
+                            <td class="pe-4 text-end fw-semibold">$@item.LineTotalSnapshot.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 <div class="row g-4">
-    <div class="col-12 col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h4">Order Summary</h2>
-                <div class="d-flex justify-content-between">
-                    <span>Shipping</span>
-                    <strong>Free</strong>
-                </div>
-                <div class="d-flex justify-content-between border-top pt-2 mt-2">
-                    <span>Total</span>
-                    <strong>$@Model.TotalAmount.ToString("N2")</strong>
-                </div>
-                <div class="d-flex justify-content-between mt-2">
-                    <span>Payment method</span>
-                    <strong>Cash on Delivery</strong>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-12 col-md-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h4">Shipping Information</h2>
-                <address class="mb-0">
-                    @Model.ShippingFullName<br />
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Shipping Information</h2>
+                <address class="text-muted mb-0">
+                    <span class="fw-semibold text-body">@Model.ShippingFullName</span><br />
                     @Model.ShippingAddressLine1<br />
                     @Model.ShippingCity, @Model.ShippingPostalCode<br />
                     @Model.ShippingPhone
                 </address>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Order Summary</h2>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Shipping</span>
+                    <span class="fw-medium">Free</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Payment method</span>
+                    <span class="fw-medium">Cash on Delivery</span>
+                </div>
+                <div class="d-flex justify-content-between border-top pt-3 mt-3">
+                    <span class="fw-semibold">Order Total</span>
+                    <span class="fw-semibold">$@Model.TotalAmount.ToString("N2")</span>
+                </div>
             </div>
         </div>
     </div>
