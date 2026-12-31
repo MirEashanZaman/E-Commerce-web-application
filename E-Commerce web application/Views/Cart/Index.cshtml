@@ -4,7 +4,10 @@
     ViewData["Title"] = "Shopping Cart";
 }
 
-<h1 class="mb-4">Shopping Cart</h1>
+<div class="mb-4">
+    <h1 class="h2 mb-1">Shopping Cart</h1>
+    <p class="text-muted mb-0">Review your items before checkout.</p>
+</div>
 
 @if (TempData["Success"] is not null)
 {
@@ -18,122 +21,132 @@
 
 @if (Model.IsEmpty)
 {
-    <div class="text-center py-4">
-        <p>Your cart is empty.</p>
-        <a asp-area="" asp-controller="Products" asp-action="Index" class="btn btn-primary">Continue Shopping</a>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center p-5">
+            <h2 class="h4 mb-2">Your cart is empty</h2>
+            <p class="text-muted mb-4">Explore the catalog and find something you love.</p>
+            <a asp-area="" asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Browse Catalog</a>
+        </div>
     </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Product</th>
-                    <th scope="col">Unit Price</th>
-                    <th scope="col">Quantity</th>
-                    <th scope="col">Line Total</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model.Items)
-                {
-                    <tr>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col" class="ps-3">Product</th>
+                                    <th scope="col">Price</th>
+                                    <th scope="col">Quantity</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
                                 {
-                                    <img src="@item.ImageUrl" alt="@item.ProductName" width="60" />
-                                }
-                                <div>
-                                    <div>@item.ProductName</div>
-                                    @if (!item.IsAvailable)
-                                    {
-                                        <div class="text-danger">
-                                            @if (!item.IsActive)
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                                {
+                                                    <img src="@item.ImageUrl" alt="@item.ProductName" width="64" height="64" class="rounded object-fit-cover" />
+                                                }
+                                                <div class="fw-medium">@item.ProductName
+                                                    @if (!item.IsAvailable)
+                                                    {
+                                                        <div class="text-danger small mt-1">
+                                                            @if (!item.IsActive)
+                                                            {
+                                                                <span>No longer available</span>
+                                                            }
+                                                            else if (item.StockQuantity == 0)
+                                                            {
+                                                                <span>Out of stock</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>Only @item.StockQuantity available. Please reduce the quantity.</span>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>$@item.UnitPrice.ToString("N2")</td>
+                                        <td>
+                                            @if (item.IsActive && item.MaxQuantity > 0)
                                             {
-                                                <span>No longer available</span>
-                                            }
-                                            else if (item.StockQuantity == 0)
-                                            {
-                                                <span>Out of stock</span>
+                                                <form method="post" asp-controller="Cart" asp-action="Update" class="d-flex gap-2 align-items-center">
+                                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.MaxQuantity" class="form-control" aria-label="Quantity for @item.ProductName" />
+                                                    <button type="submit" class="btn btn-outline-secondary">Update</button>
+                                                </form>
                                             }
                                             else
                                             {
-                                                <span>Only @item.StockQuantity available. Please reduce the quantity.</span>
+                                                <span>@item.Quantity</span>
                                             }
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </td>
-                        <td>$@item.UnitPrice.ToString("N2")</td>
-                        <td>
-                            @if (item.IsActive && item.MaxQuantity > 0)
+                                        </td>
+                                        <td class="fw-semibold">$@item.LineTotal.ToString("N2")</td>
+                                        <td class="pe-3">
+                                            <form method="post" asp-controller="Cart" asp-action="Remove">
+                                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                <button type="submit" class="btn btn-link link-danger p-0">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <a asp-area="" asp-controller="Catalog" asp-action="Index" class="btn btn-link link-secondary px-0 mt-3">Continue shopping</a>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-4">Order Summary</h2>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Total items</span>
+                        <span class="fw-medium">@Model.TotalItems</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-medium">$@Model.Subtotal.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Shipping</span>
+                        <span class="fw-medium">
+                            @if (Model.ShippingCost == 0)
                             {
-                                <form method="post" asp-controller="Cart" asp-action="Update" class="d-flex gap-2 align-items-center">
-                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
-                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.MaxQuantity" class="form-control" aria-label="Quantity for @item.ProductName" />
-                                    <button type="submit" class="btn btn-secondary">Update</button>
-                                </form>
+                                <span>Free</span>
                             }
                             else
                             {
-                                <span>@item.Quantity</span>
+                                <span>$@Model.ShippingCost.ToString("N2")</span>
                             }
-                        </td>
-                        <td>$@item.LineTotal.ToString("N2")</td>
-                        <td>
-                            <form method="post" asp-controller="Cart" asp-action="Remove">
-                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
-                                <button type="submit" class="btn btn-danger">Remove</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between border-top pt-3 mt-3 mb-4">
+                        <span class="fw-semibold">Grand Total</span>
+                        <span class="fw-semibold">$@Model.GrandTotal.ToString("N2")</span>
+                    </div>
 
-    <div class="row justify-content-end">
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="border rounded p-3">
-                <div class="d-flex justify-content-between">
-                    <span>Total items</span>
-                    <strong>@Model.TotalItems</strong>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span>Subtotal</span>
-                    <strong>$@Model.Subtotal.ToString("N2")</strong>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <span>Shipping</span>
-                    <strong>
-                        @if (Model.ShippingCost == 0)
-                        {
-                            <span>Free</span>
-                        }
-                        else
-                        {
-                            <span>$@Model.ShippingCost.ToString("N2")</span>
-                        }
-                    </strong>
-                </div>
-                <div class="d-flex justify-content-between border-top pt-2 mt-2">
-                    <span>Grand Total</span>
-                    <strong>$@Model.GrandTotal.ToString("N2")</strong>
-                </div>
-
-                <div class="d-flex flex-column gap-2 mt-3">
-                    <a asp-area="" asp-controller="Products" asp-action="Index" class="btn btn-outline-primary">Continue Shopping</a>
                     @if (Model.CanCheckout)
                     {
-                        <a asp-area="" asp-controller="Checkout" asp-action="Index" class="btn btn-primary">Proceed to Checkout</a>
+                        <a asp-area="" asp-controller="Checkout" asp-action="Index" class="btn btn-primary btn-lg w-100">Continue to Checkout</a>
                     }
                     else
                     {
-                        <button type="button" class="btn btn-secondary" disabled>Please fix the items marked above before checkout.</button>
+                        <button type="button" class="btn btn-secondary btn-lg w-100" disabled>Resolve cart items to continue</button>
+                        <p class="text-danger small mt-2 mb-0">Please fix the items marked above before checkout.</p>
                     }
                 </div>
             </div>
