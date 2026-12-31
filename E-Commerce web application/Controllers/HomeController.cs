@@ -1,13 +1,29 @@
+using E_Commerce_web_application.Data;
 using E_Commerce_web_application.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace E_Commerce_web_application.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController(AppDbContext dbContext) : Controller
     {
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            ViewBag.Categories = await dbContext.Categories
+                .AsNoTracking()
+                .Where(category => category.IsActive)
+                .OrderBy(category => category.Name)
+                .ToListAsync();
+
+            ViewBag.FeaturedProducts = await dbContext.Products
+                .AsNoTracking()
+                .Where(product => product.IsActive && product.Category != null && product.Category.IsActive)
+                .Include(product => product.Category)
+                .OrderByDescending(product => product.CreatedAt)
+                .Take(8)
+                .ToListAsync();
+
             return View();
         }
 
